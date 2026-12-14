@@ -1,0 +1,270 @@
+## Natural Language Toolkit: final.fcfg
+##
+## updated grammar from h3 including all challenge productions
+##as well as all types of relative clauses with full number agreement.
+##
+## Author: Isaac Murphy and Ethan Waxman (Building off the grammar by Isaac, Ethan, and Angela Liu)
+##
+## For license information, see LICENSE.TXT
+
+% start S
+############################
+# Grammar Rules
+#############################
+
+##Sentence productions 
+S[SEM=<?subj(?vp)>] -> DP[NUM=?b, SEM=?subj] VP[NUM=?b, SEM=?vp]
+S[SEM=<?vp(?subj)>] -> NP[NUM=?b, SEM=?subj] VP[NUM=?b, SEM=?vp]
+S[SEM=<exists c(char(?P, c) & char(?Q, c))>] -> NP[SEM=?P] 'equals' NP[SEM=?Q]
+S[SEM=<(-?P & ?Q ) | (?P & -?Q)>] -> S[SEM=?P] 'exclusively' 'or' S[SEM=?Q]
+
+##Sentence productions for relative clauses
+S[NUM=?b, SEM = <\y.(?vp(y))>]/NP[NUM=?n] -> NP/NP VP[NUM=?b,SEM=?vp]
+S[SEM = <\y.(?vp(y)(?subj))>]/NP -> NP[NUM=?n,SEM=?subj] VP[NUM=?n,SEM=?vp]/NP
+
+##Existential sentence
+S[SEM=<?subj(?v)>] -> 'there' V[NUM=?b, SEM=?v] DP[STR=no, NUM=?b, SEM=?subj]
+
+##complementizers for relative clauses
+CP[SEM=?P, NUM=?b] -> 'that' S[SEM=?P, NUM=?b]/NP
+
+##Conjunctions
+C[SEM='AND'] -> 'and'
+C[SEM='OR'] -> 'or'
+
+##DP level constructions
+DP[STR=?s, NUM=?b, SEM=<?X(?P)>] -> Det[STR=?s, Num=?b,SEM=?X] N[NUM=?b, SEM=?P] 
+DP[NUM=?b, SEM=<?X(?n)>] -> Only[SEM=?X] NP[NUM=?b, SEM=?n]
+DP[NUM=?b, STR=yes, SEM=<?X(?P)>] -> Adv[STR=?s, SEM=?X] DP[NUM=?b, STR=yes, SEM=?P]
+
+##coordinated DPs
+DP[NUM=?b, SEM=<\P.(?A(P) & ?B(P))>] -> DP[SEM=?A] C[SEM='AND'] DP[NUM=?b, SEM=?B]
+DP[NUM=?b, SEM=<\P.(?A(P) | ?B(P))>] -> DP[SEM=?A] C[SEM='OR'] DP[NUM=?b, SEM=?B]
+ 
+#VP constructions
+VP[NUM=?b, SEM=?Q] -> V[NUM=?b] A[SEM=?Q]
+VP[NUM=?b, SEM=?Q] -> 'is' 'a' N[SEM=?Q]
+VP[NUM=?b, SEM=<?Q(?n)>] -> V[NUM=?b] A[SEM=?Q] P NP[SEM=?n]
+VP[NUM=?b, SEM=<\x.(?P(?n)(x) & ?R(?n)(x))>] -> ADV[SEM=?P] TV[NUM=?b, SEM=?R] NP[NUM=?b, SEM=?n]
+VP[NUM=?b, SEM=<\n.(?Q(n) & ?P(n))>] -> VP[NUM=?b, SEM=?Q] 'and' VP[NUM=?b, SEM=?P]
+VP[NUM=?b, SEM=<\n.(?A(n) | ?B(n))>] -> V[NUM=?b] 'a' N[SEM=?A] 'or' A[SEM=?B]
+
+
+##VP constructions for relative clauses
+VP[NUM=?n,SEM=<\y x.(?v(y)(x))>]/NP -> TV[NUM=?n,SEM=?v] NP/NP[SEM=?obj]
+VP[NUM=?b, SEM=?Q]/NP -> V[NUM=?b] A[SEM=?Q] P NP/NP
+
+# This is included for testing.
+VP[SEM=<\x.offend(x)>] -> 'offends'
+
+# Transitive verb with individual object.
+VP[NUM=?b, SEM=<?R(?n)>] -> TV[NUM=?b, SEM=?R] NP[SEM=?n]
+
+
+# Transitive verb with quantifier object.
+# The object is given minimal scope.
+VP[NUM=?b, SEM=<\m.?X(\n.(?R(n)(m)))>] -> TV[NUM=?b, SEM=?R] DP[SEM=?X]
+VP[NUM=?b, SEM=<\m.?X(\n.(?R(n)(m)))>] -> ADV[SEM=?P] TV[NUM=?b, SEM=?R] DP[SEM=?X]
+
+#############################
+# Lexical Rules
+#############################
+
+A[SEM=<\n.exists c.(vowel(c) & char(n,c))>] -> 'vocalic'
+
+A[SEM=<\n.exists c.(!(vowel(c)) &char(n,c))>] -> 'consonantal'
+
+A[SEM=<\n.exists c.(capital(n) & char(n,c))>] -> 'capitalized'
+
+A[SEM=<\n.capital(n)>] -> 'capital'
+
+A[SEM=<\n.not exists c d.(le(n,d) & char(n,c))>] -> 'final'
+
+A[SEM=<\n.not exists c d.(le(d,n) & char(n,c))>] -> 'initial'
+
+A[SEM=<\n m.exists c.(ad(n,m) and char(n,c))>] -> 'adjacent'
+
+A[SEM=<\n all c m.((char(m,c) & char(n,c)) -> m = n)>] -> 'unique'
+
+A[SEM=<\n.even(n)>] -> 'even'
+A[SEM=<\n.odd(n)>] -> 'odd'
+A[SEM=<\n.exists m c.(char(n,c) & char(m,c) & (le(m,n) | le(n,m)))>] -> 'repeated'
+
+
+A[SEM=<\n.(-voiced(n))>] -> 'unvoiced'
+A[SEM=<\n.(voiced(n))>] -> 'voiced'
+A[SEM=<\n.exists c.(cent(n) & char(n,c))>] -> 'centered'
+A[SEM=<\n.mirrored(n)>] -> 'mirrored'
+A[SEM=<\n.(exists c.char(n, c) & exists d.(ad(n, d) & le(n, d) & -(exists m.(le(d, m)))))>] -> 'penultimate'
+ADV[SEM=<\n m.exists c.(ad(n,m) and char(n,c))>] -> 'immediately'
+
+A[SEM=<?f(?P)>] -> Adv[SEM=?f] A[SEM=?P]
+
+Adv[STR=?s, SEM=<\P x.-P(x)>] -> 'not'
+ADV[SEM=<\m n.exists c.(ad(m,n) and char(m,c))>] -> 'immediately'
+
+
+Only[SEM=<\n Q.exists h.all m.(char(n,h) & (m!=n -> (Q(n) & -Q(m))))>] -> 'only'
+
+
+P[+to] -> 'to'
+
+NP/NP ->
+
+
+Det[STR=yes, NUM=sg, SEM=<\P Q.all n.(P(n) -> Q(n))>] -> 'every'
+Det[STR= no, NUM=sg, SEM=<\P Q.exists n.(P(n) & Q(n))>] -> 'a'
+Det[STR=yes, NUM=pl, SEM=<\P Q.all n.(P(n) -> Q(n))>] -> 'all'
+Det[STR=no, SEM=<\P Q.exists n.(P(n) & Q(n))>] -> 'some'
+Det[STR=no, NUM=sg, SEM=<\P Q.exists n.(P(n)&Q(n))>] -> 'at' 'least' 'one'
+Det[STR=no, SEM=<\P Q.all n.(P(n) -> not Q(n))>] -> 'no'
+Det[STR=no, NUM=sg, SEM=<\P Q.exists m n.(P(n) & Q(n) & P(m) & Q(m) & m!=n)>] -> 'more' 'than' 'one'
+
+
+N[NUM=?b,SEM=<\x.(?P(x) & ?Q(x))>] -> N[NUM=?b,SEM=?P] CP[NUM=?b, SEM=?Q]
+N[NUM=?b, SEM=<\x.(?P(x) & ?Q(x))>] -> A[SEM=?P] N[NUM=?b, SEM=?Q]
+NP[NUM=?b, SEM=<\n.(?A(n) & ?N(n))>] -> A[SEM=?A] N[NUM=?b, SEM=?N]
+
+N[SEM=<\n.char(n,leti)>] -> 'i'
+N[SEM=<\n.char(n,lete)>] -> 'e'
+N[SEM=<\n.char(n,letu)>] -> 'u'
+
+N[SEM=<\n.char(n,letp)>] -> 'p'
+N[SEM=<\n.char(n,lett)>] -> 't'
+N[SEM=<\n.char(n,letk)>] -> 'k'
+
+N[NUM=sg, SEM=<\n.exists c.char(n,c)>] -> 'letter'
+N[NUM=pl, SEM=<\n.exists c.char(n,c)>] -> 'letters'
+N[NUM=sg, SEM=<\n.exists c.(vowel(c) & char(n,c))>] -> 'vowel'
+N[NUM=pl, SEM=<\n.exists c.(vowel(c) & char(n,c))>] -> 'vowels'
+N[NUM=sg, SEM=<\n.exists c.(!vowel(c) & char(n,c))>] -> 'consonant'
+N[NUM=pl, SEM=<\n.exists c.(!vowel(c) & char(n,c))>] -> 'consonants'
+N[NUM=sg, SEM=<\n.exists c.(glide(c) & char(n,c))>] -> 'glide'
+N[NUM=pl, SEM=<\n.exists c.(glide(c) & char(n,c))>] -> 'glides'
+N[NUM=sg, SEM=<\n.exists c.(char(n,c) & fricative(c))>] -> 'fricative'
+N[NUM=pl, SEM=<\n.exists c.(char(n,c) & fricative(c))>] -> 'fricatives'
+
+NP[NUM=sg, SEM=<1>] -> 'letter' 'one'
+NP[NUM=sg, SEM=<2>] -> 'letter' 'two'
+NP[NUM=sg, SEM=<3>] -> 'letter' 'three'
+NP[NUM=sg, SEM=<4>] -> 'letter' 'four'
+NP[NUM=sg, SEM=<5>] -> 'letter' 'five'
+
+V[NUM=sg, SEM=<\n.exists c.char(n,c)>] -> 'is'
+V[NUM=pl, SEM=<\n.exists c.char(n,c)>] -> 'are'
+
+TV[NUM=sg, SEM=<\m n.le(m,n)>] -> 'follows'
+TV[NUM=pl, SEM=<\m n.le(m,n)>] -> 'follow'
+
+TV[NUM=sg, SEM=<\m n.le(n,m)>] -> 'precedes'
+TV[NUM=pl, SEM=<\m n.le(n,m)>] -> 'precede'
+
+
+
+
+
+
+############################################################
+# PROJECT ADDITIONS: 'the', 'first/second/last N', 'between',
+# 'at most / at least / exactly n', S coordination, 'there ... not'
+#
+# Everything below is added to the base grammar (ps5b); nothing above
+# this line was changed.
+############################################################
+
+# 'the': there is a unique N and it satisfies Q.
+# (If no N exists the formula is false; undefined 'u' judgments are
+#  handled outside the logic, by a presupposition check.)
+Det[STR=yes, NUM=sg, SEM=<\P Q.exists n.(P(n) & Q(n) & all m.(P(m) -> m=n))>] -> 'the'
+
+# "at most one / two", "at least two"
+Det[STR=no, NUM=sg, SEM=<\P Q.-exists x y.(P(x) & Q(x) & P(y) & Q(y) & x!=y)>] -> 'at' 'most' 'one'
+Det[STR=no, NUM=pl, SEM=<\P Q.-exists x y z.(P(x) & Q(x) & P(y) & Q(y) & P(z) & Q(z) & x!=y & y!=z & x!=z)>] -> 'at' 'most' 'two'
+Det[STR=no, NUM=pl, SEM=<\P Q.exists x y.(P(x) & Q(x) & P(y) & Q(y) & x!=y)>] -> 'at' 'least' 'two'
+
+# Bare numerals mean "exactly n" ("there are three letters ...")
+Det[STR=no, NUM=sg, SEM=<\P Q.exists x.(P(x) & Q(x) & all y.((P(y) & Q(y)) -> y=x))>] -> 'one'
+Det[STR=no, NUM=pl, SEM=<\P Q.exists x y.(P(x) & Q(x) & P(y) & Q(y) & x!=y & all z.((P(z) & Q(z)) -> (z=x | z=y)))>] -> 'two'
+Det[STR=no, NUM=pl, SEM=<\P Q.exists x y z.(P(x) & Q(x) & P(y) & Q(y) & P(z) & Q(z) & x!=y & y!=z & x!=z & all w.((P(w) & Q(w)) -> (w=x | w=y | w=z)))>] -> 'three'
+
+# Ordinal nouns: "first consonant" = a consonant with no consonant before it;
+# "second" = exactly one before it; "last" = none after it.
+N[NUM=sg, SEM=<\n.firstvowel(n)>] -> 'first' 'vowel'
+N[NUM=sg, SEM=<\n.secondvowel(n)>] -> 'second' 'vowel'
+N[NUM=sg, SEM=<\n.lastvowel(n)>] -> 'last' 'vowel'
+
+N[NUM=sg, SEM=<\n.firstconsonant(n)>] -> 'first' 'consonant'
+N[NUM=sg, SEM=<\n.secondconsonant(n)>] -> 'second' 'consonant'
+N[NUM=sg, SEM=<\n.lastconsonant(n)>] -> 'last' 'consonant'
+
+N[NUM=sg, SEM=<\n.firstletter(n)>] -> 'first' 'letter'
+N[NUM=sg, SEM=<\n.secondletter(n)>] -> 'second' 'letter'
+N[NUM=sg, SEM=<\n.lastletter(n)>] -> 'last' 'letter'
+
+# Bare ordinals as definite DPs: "between the first vowel and second vowel"
+DP[NUM=sg, STR=yes, SEM=<\Q.exists n.(firstvowel(n) & Q(n))>] -> 'first' 'vowel'
+DP[NUM=sg, STR=yes, SEM=<\Q.exists n.(secondvowel(n) & Q(n))>] -> 'second' 'vowel'
+DP[NUM=sg, STR=yes, SEM=<\Q.exists n.(lastvowel(n) & Q(n))>] -> 'last' 'vowel'
+
+DP[NUM=sg, STR=yes, SEM=<\Q.exists n.(firstconsonant(n) & Q(n))>] -> 'first' 'consonant'
+DP[NUM=sg, STR=yes, SEM=<\Q.exists n.(secondconsonant(n) & Q(n))>] -> 'second' 'consonant'
+DP[NUM=sg, STR=yes, SEM=<\Q.exists n.(lastconsonant(n) & Q(n))>] -> 'last' 'consonant'
+
+DP[NUM=sg, STR=yes, SEM=<\Q.exists n.(firstletter(n) & Q(n))>] -> 'first' 'letter'
+DP[NUM=sg, STR=yes, SEM=<\Q.exists n.(secondletter(n) & Q(n))>] -> 'second' 'letter'
+DP[NUM=sg, STR=yes, SEM=<\Q.exists n.(lastletter(n) & Q(n))>] -> 'last' 'letter'
+
+# Numbered letters as DPs so they can be endpoints of 'between'
+DP[NUM=sg, STR=yes, SEM=<\Q.Q(3)>] -> 'the' 'third' 'letter'
+DP[NUM=sg, STR=yes, SEM=<\Q.Q(4)>] -> 'the' 'fourth' 'letter'
+DP[NUM=sg, STR=yes, SEM=<\Q.Q(5)>] -> 'the' 'fifth' 'letter'
+DP[NUM=sg, STR=yes, SEM=<\Q.Q(1)>] -> 'letter' 'one'
+DP[NUM=sg, STR=yes, SEM=<\Q.Q(2)>] -> 'letter' 'two'
+DP[NUM=sg, STR=yes, SEM=<\Q.Q(3)>] -> 'letter' 'three'
+DP[NUM=sg, STR=yes, SEM=<\Q.Q(4)>] -> 'letter' 'four'
+DP[NUM=sg, STR=yes, SEM=<\Q.Q(5)>] -> 'letter' 'five'
+DP[NUM=sg, STR=yes, SEM=<\Q.Q(6)>] -> 'letter' 'six'
+DP[NUM=sg, STR=yes, SEM=<\Q.Q(7)>] -> 'letter' 'seven'
+DP[NUM=sg, STR=yes, SEM=<\Q.Q(8)>] -> 'letter' 'eight'
+DP[NUM=sg, STR=yes, SEM=<\Q.Q(9)>] -> 'letter' 'nine'
+DP[NUM=sg, STR=yes, SEM=<\Q.Q(10)>] -> 'letter' 'ten'
+
+# "x is between a and b": a < x < b or b < x < a (le is strict precedence)
+VP[NUM=sg, SEM=<\x.?X(\a.?Y(\b.((le(a,x) & le(x,b)) | (le(b,x) & le(x,a)))))>] -> 'is' 'between' DP[SEM=?X] 'and' DP[SEM=?Y]
+VP[NUM=pl, SEM=<\x.?X(\a.?Y(\b.((le(a,x) & le(x,b)) | (le(b,x) & le(x,a)))))>] -> 'are' 'between' DP[SEM=?X] 'and' DP[SEM=?Y]
+VP[NUM=sg, SEM=<\x.?X(\a.?Y(\b.((le(a,x) & le(x,b)) | (le(b,x) & le(x,a)))))>] -> 'lies' 'between' DP[SEM=?X] 'and' DP[SEM=?Y]
+VP[NUM=pl, SEM=<\x.?X(\a.?Y(\b.((le(a,x) & le(x,b)) | (le(b,x) & le(x,a)))))>] -> 'lie' 'between' DP[SEM=?X] 'and' DP[SEM=?Y]
+
+# "between the first and last consonant": first and last of the same noun
+VP[NUM=sg, SEM=<\x.exists a b.(firstvowel(a) & lastvowel(b) & ((le(a,x) & le(x,b)) | (le(b,x) & le(x,a))))>] -> 'is' 'between' 'the' 'first' 'and' 'last' 'vowel'
+VP[NUM=pl, SEM=<\x.exists a b.(firstvowel(a) & lastvowel(b) & ((le(a,x) & le(x,b)) | (le(b,x) & le(x,a))))>] -> 'are' 'between' 'the' 'first' 'and' 'last' 'vowel'
+VP[NUM=sg, SEM=<\x.exists a b.(firstvowel(a) & lastvowel(b) & ((le(a,x) & le(x,b)) | (le(b,x) & le(x,a))))>] -> 'lies' 'between' 'the' 'first' 'and' 'last' 'vowel'
+VP[NUM=pl, SEM=<\x.exists a b.(firstvowel(a) & lastvowel(b) & ((le(a,x) & le(x,b)) | (le(b,x) & le(x,a))))>] -> 'lie' 'between' 'the' 'first' 'and' 'last' 'vowel'
+
+VP[NUM=sg, SEM=<\x.exists a b.(firstconsonant(a) & lastconsonant(b) & ((le(a,x) & le(x,b)) | (le(b,x) & le(x,a))))>] -> 'is' 'between' 'the' 'first' 'and' 'last' 'consonant'
+VP[NUM=pl, SEM=<\x.exists a b.(firstconsonant(a) & lastconsonant(b) & ((le(a,x) & le(x,b)) | (le(b,x) & le(x,a))))>] -> 'are' 'between' 'the' 'first' 'and' 'last' 'consonant'
+VP[NUM=sg, SEM=<\x.exists a b.(firstconsonant(a) & lastconsonant(b) & ((le(a,x) & le(x,b)) | (le(b,x) & le(x,a))))>] -> 'lies' 'between' 'the' 'first' 'and' 'last' 'consonant'
+VP[NUM=pl, SEM=<\x.exists a b.(firstconsonant(a) & lastconsonant(b) & ((le(a,x) & le(x,b)) | (le(b,x) & le(x,a))))>] -> 'lie' 'between' 'the' 'first' 'and' 'last' 'consonant'
+
+VP[NUM=sg, SEM=<\x.exists a b.(firstletter(a) & lastletter(b) & ((le(a,x) & le(x,b)) | (le(b,x) & le(x,a))))>] -> 'is' 'between' 'the' 'first' 'and' 'last' 'letter'
+VP[NUM=pl, SEM=<\x.exists a b.(firstletter(a) & lastletter(b) & ((le(a,x) & le(x,b)) | (le(b,x) & le(x,a))))>] -> 'are' 'between' 'the' 'first' 'and' 'last' 'letter'
+VP[NUM=sg, SEM=<\x.exists a b.(firstletter(a) & lastletter(b) & ((le(a,x) & le(x,b)) | (le(b,x) & le(x,a))))>] -> 'lies' 'between' 'the' 'first' 'and' 'last' 'letter'
+VP[NUM=pl, SEM=<\x.exists a b.(firstletter(a) & lastletter(b) & ((le(a,x) & le(x,b)) | (le(b,x) & le(x,a))))>] -> 'lie' 'between' 'the' 'first' 'and' 'last' 'letter'
+
+
+# Negated: "is not between a and b"
+VP[NUM=sg, SEM=<\x.-?X(\a.?Y(\b.((le(a,x) & le(x,b)) | (le(b,x) & le(x,a)))))>] -> 'is' 'not' 'between' DP[SEM=?X] 'and' DP[SEM=?Y]
+VP[NUM=pl, SEM=<\x.-?X(\a.?Y(\b.((le(a,x) & le(x,b)) | (le(b,x) & le(x,a)))))>] -> 'are' 'not' 'between' DP[SEM=?X] 'and' DP[SEM=?Y]
+
+# "between" as a noun modifier, for the base's existential
+# ("there is no vowel between ...", "there are three letters between ...")
+N[NUM=?num, SEM=<\x.(?P(x) & ?X(\a.?Y(\b.((le(a,x) & le(x,b)) | (le(b,x) & le(x,a))))))>] -> N[NUM=?num, SEM=?P] 'between' DP[SEM=?X] 'and' DP[SEM=?Y]
+N[NUM=?num, SEM=<\x.(?P(x) & exists a b.(?R(a) & -exists m.(?R(m) & le(m,a)) & ?R(b) & -exists m.(?R(m) & le(b,m)) & ((le(a,x) & le(x,b)) | (le(b,x) & le(x,a)))))>] -> N[NUM=?num, SEM=?P] 'between' 'the' 'first' 'and' 'last' N[NUM=sg, SEM=?R]
+
+# "there are not two vowels between ..." (the base's negating adverb needs a
+# strong DP, which a bare numeral is not)
+S[SEM=<-?subj(?v)>] -> 'there' V[NUM=?b, SEM=?v] 'not' DP[STR=no, NUM=?b, SEM=?subj]
+
+# Plain sentence coordination
+S[SEM=<?P & ?Q>] -> S[SEM=?P] 'and' S[SEM=?Q]
+S[SEM=<?P | ?Q>] -> S[SEM=?P] 'or' S[SEM=?Q]
